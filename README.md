@@ -12,10 +12,10 @@ The board is a 2D NumPy array of integers, using the following meanings:
 
 | Value | Meaning  |
 |-------|----------|
-| 0     | `EMPTY`  |
-| 1     | `O`      |
-| 2     | `X`      |
-| 3     | `BLACK`  |
+| ?     | `EMPTY`  |
+| 0     | `O`      |
+| X     | `X`      |
+| #     | `BLACK`  |
 
 
 ## Setup
