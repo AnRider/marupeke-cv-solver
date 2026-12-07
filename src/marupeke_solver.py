@@ -67,13 +67,23 @@ def tablero_inicial_valido(m):
     return True
 
 def resolver(m, vacias, i):
-    # TODO: backtracking recursivo sobre la lista de celdas vacías
-    ...
+    if i == len(vacias):
+        return True
+
+    r, c = vacias[i]
+
+    for simbolo in (X, O):
+        if not hay_tres_seguidos(m, r, c, simbolo):
+            m[r][c] = simbolo
+            if resolver(m, vacias, i + 1):
+                return True
+            m[r][c] = EMPTY
+
+    return False
+
 
 def MarupekeSolver(matrix):
-    # TODO: validar, listar celdas vacías, llamar a resolver,
-    #       devolver la matriz resuelta o None
-    ...
+    m = validar_entrada(matrix)
 
     if not tablero_inicial_valido(m):
         return None
@@ -96,29 +106,103 @@ def imprimir_matriz(matrix):
     for fila in matrix:
         print(" ".join(fila))
 
+def es_solucion_valida(matriz):
+    if matriz is None:
+        return False
+    sin_vacias = all(EMPTY not in fila for fila in matriz)
+    return sin_vacias and tablero_inicial_valido(matriz)
+
+
+def probar_caso(titulo, puzzle):
+    print("=" * 40)
+    print(titulo)
+    print("-" * 40)
+
+    print("Entrada:")
+    imprimir_matriz(puzzle)
+
+    try:
+        solucion = MarupekeSolver(puzzle)
+    except ValueError as e:
+        print(f"\nError capturado correctamente: {e}\n")
+        return
+
+    print("\nSolución:")
+    imprimir_matriz(solucion)
+
+    if solucion is not None:
+        print("\n¿Solución válida?", es_solucion_valida(solucion))
+    print()
+
 
 def main():
-    puzzle = [
-        ["0", "#", ".", ".", ".", "."],
-        ["0", ".", "0", "#", "X", "#"],
-        ["#", "0", "0", ".", "#", "."],
-        [".", ".", "#", "0", ".", "0"],
-        [".", "0", ".", "x", ".", "#"],
-        [".", ".", ".", "0", "#", "X"],
+    puzzle_4x4 = [
+        ["#", "o", ".", "."],
+        ["x", ".", ".", "o"],
+        [".", "x", ".", "o"],
+        [".", "#", ".", "o"],
     ]
 
-    print("Puzle inicial:")
-    imprimir_matriz(puzzle)
-    
-    print("Puzle normalizado:")
-    puzzle_norm = validar_entrada(puzzle);
-    imprimir_matriz(puzzle_norm)
+    puzzle_5x5 = [
+        [".", "#", "o", ".", "."],
+        [".", "#", "o", ".", "."],
+        [".", "#", "o", ".", "."],
+        [".", "#", "o", ".", "."],
+        [".", "#", "o", ".", "."],
+        ]
+    puzzle_6x6 = [
+        ["x", ".", "#", "0", ".", "#"],
+        [".", ".", ".", ".", ".", "."],
+        ["#", ".", ".", "#", "x", "x"],
+        ["x", "x", ".", "x", ".", "#"],
+        [".", "x", ".", ".", "#", "o"],
+        ["#", ".", "#", ".", "o", "."],
+        ]
+    puzzle_7x7 = [
+        [".", "#", "o", ".", "x", "#", "x"],
+        ["#", ".", ".", "#", ".", ".", "#"],
+        ["x", "x", ".", ".", ".", "#", "x"],
+        [".", "x", "#", ".", ".", ".", "#"],
+        [".", ".", ".", ".", ".", "#", "0"],
+        ["#", ".", ".", ".", "#", ".", "#"],
+        [".", ".", ".", ".", ".", ".", "o"],
+        ]
+    puzzle_8x8 = [
+        [".", "#", "o", ".", "x", "#", "x", "o"],
+        ["#", ".", ".", "#", ".", ".", "#", "o"],
+        ["x", "x", ".", ".", ".", "#", "x", "o"],
+        [".", "x", "#", ".", ".", ".", "#", "o"],
+        [".", ".", ".", ".", ".", "#", "0", "o"],
+        ["#", ".", ".", ".", "#", ".", "#", "o"],
+        [".", ".", ".", ".", ".", ".", "o", "o"],
+        [".", ".", ".", ".", ".", ".", "o", "o"],
+        ]
+    puzzle_9x9 = [
+        [".", "#", "o", ".", "x", "#", "x", ".", "o"],
+        ["#", ".", ".", "#", ".", ".", "#", ".", "o"],
+        ["x", "x", ".", ".", ".", "#", "x", ".", "o"],
+        [".", "x", "#", ".", ".", ".", "#", ".", "o"],
+        [".", ".", ".", ".", ".", "#", "0", ".", "o"],
+        ["#", ".", ".", ".", "#", ".", "#", ".", "o"],
+        [".", ".", ".", ".", ".", ".", "o", ".", "o"],
+        [".", ".", ".", ".", ".", ".", "o", ".", "o"],
+        [".", ".", ".", ".", ".", ".", "o", ".", "o"],
+        ]
+    puzzle_10x10 = [
+        [".", "#", "o", ".", "x", "#", "x", "x", "#", "x"],
+        [".", "#", "o", ".", "x", "#", "x", "x", "#", "x"],
+        [".", "#", "o", ".", "x", "#", "x", "x", "#", "x"],
+        [".", "#", "o", ".", "x", "#", "x", "x", "#", "x"],
+        [".", "#", "o", ".", "x", "#", "x", "x", "#", "x"],
+        [".", "#", "o", ".", "x", "#", "x", "x", "#", "x"],
+        [".", "#", "o", ".", "x", "#", "x", "x", "#", "x"],
+        [".", "#", "o", ".", "x", "#", "x", "x", "#", "x"],
+        [".", "#", "o", ".", "x", "#", "x", "x", "#", "x"],
+        [".", "#", "o", ".", "x", "#", "x", "x", "#", "x"],
+        ]
 
-    salida = tablero_inicial_valido(puzzle)
-    if salida == True: 
-        print("\nEl tablero inicial es válido")
-    else:
-        print ("\nEl tablero inicial no es válido")
+    probar_caso("Prueba", puzzle_6x6)
+
 
 if __name__ == "__main__":
     main()
