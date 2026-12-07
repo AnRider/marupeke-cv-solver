@@ -47,29 +47,29 @@ if __name__ == "__main__":
         10,
     )
 
-_,  binaria_otsu = cv2.threshold(
-    suavizada,
-    0,
-    255,
-    cv2.THRESH_BINARY + cv2.THRESH_OTSU
-    )
+    _,  binaria_otsu = cv2.threshold(
+        suavizada,
+        0,
+        255,
+        cv2.THRESH_BINARY + cv2.THRESH_OTSU
+        )
 
-# Mostrar los resultados con el mismo tamaño.
-alto, ancho = original.shape[:2]
-escala = min(1.0, 700 / max(alto, ancho))
-tamano = (round(ancho * escala), round(alto * escala))
+    # Mostrar los resultados con el mismo tamaño.
+    alto, ancho = original.shape[:2]
+    escala = min(1.0, 700 / max(alto, ancho))
+    tamano = (round(ancho * escala), round(alto * escala))
 
-imagenes = {
-    "Original": original,
-    "Escala de grises": gris,
-    "Contraste": contraste,
-    "Imagen binaria": binaria,
-    "Binaria Otsu": binaria_otsu,
-}
+    imagenes = {
+        "Original": original,
+        "Escala de grises": gris,
+        "Contraste": contraste,
+        "Imagen binaria": binaria,
+        "Binaria Otsu": binaria_otsu,
+    }
 
-for nombre, imagen in imagenes.items():
-    vista = cv2.resize(imagen, tamano)
-    cv2.imshow(nombre, vista)
+    for nombre, imagen in imagenes.items():
+        vista = cv2.resize(imagen, tamano)
+        cv2.imshow(nombre, vista)
 
-cv2.waitKey(0)
-cv2.destroyAllWindows()
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
