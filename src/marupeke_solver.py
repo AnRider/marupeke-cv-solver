@@ -37,13 +37,34 @@ def validar_entrada(matrix):
 
     return filas
 
-def crea_tres_seguidos(m, r, c, simbolo):
-    # TODO: ¿poner `simbolo` en (r,c) formaría tres iguales en alguna dirección?
-    ...
+def hay_tres_seguidos(m, r, c, simbolo):
+    filas = len(m)
+    cols = len(m[0])
+
+    for dr, dc in DIRECCIONES:
+        seguidos = 1  # Contamos la propia casilla (r, c)
+
+        # Avanzamos en sentido positivo (+dr, +dc) y luego en sentido contrario (-dr, -dc)
+        for signo in (1, -1):
+            nr = r + dr * signo
+            nc = c + dc * signo
+            while 0 <= nr < filas and 0 <= nc < cols and m[nr][nc] == simbolo:
+                seguidos += 1
+                nr += dr * signo
+                nc += dc * signo
+
+        if seguidos >= 3:
+            return True
+
+    return False
 
 def tablero_inicial_valido(m):
-    # TODO: ¿las pistas ya dadas incumplen la regla?
-    ...
+    for r in range(len(m)):
+        for c in range(len(m[0])):
+            celda = m[r][c]
+            if celda in (X, O) and hay_tres_seguidos(m, r, c, celda):
+                return False
+    return True
 
 def resolver(m, vacias, i):
     # TODO: backtracking recursivo sobre la lista de celdas vacías
@@ -54,17 +75,50 @@ def MarupekeSolver(matrix):
     #       devolver la matriz resuelta o None
     ...
 
-def main():
-    print("Escribe un carácter y pulsa Enter (línea vacía con Enter para salir).")
-    while True:
-        entrada = input("Carácter: ")
-        if entrada == "":
-            break
-        try:
-            print("  ->", repr(normalizar_celda(entrada)))
-        except ValueError as e:
-            print("  Error:", e)
+    if not tablero_inicial_valido(m):
+        return None
 
+    vacias = [
+        (r, c)
+        for r in range(len(m))
+        for c in range(len(m[0]))
+        if m[r][c] == EMPTY
+    ]
+
+    if resolver(m, vacias, 0):
+        return m
+    return None
+
+def imprimir_matriz(matrix):
+    if matrix is None:
+        print("Sin solución")
+        return
+    for fila in matrix:
+        print(" ".join(fila))
+
+
+def main():
+    puzzle = [
+        ["0", "#", ".", ".", ".", "."],
+        ["0", ".", "0", "#", "X", "#"],
+        ["#", "0", "0", ".", "#", "."],
+        [".", ".", "#", "0", ".", "0"],
+        [".", "0", ".", "x", ".", "#"],
+        [".", ".", ".", "0", "#", "X"],
+    ]
+
+    print("Puzle inicial:")
+    imprimir_matriz(puzzle)
+    
+    print("Puzle normalizado:")
+    puzzle_norm = validar_entrada(puzzle);
+    imprimir_matriz(puzzle_norm)
+
+    salida = tablero_inicial_valido(puzzle)
+    if salida == True: 
+        print("\nEl tablero inicial es válido")
+    else:
+        print ("\nEl tablero inicial no es válido")
 
 if __name__ == "__main__":
     main()
