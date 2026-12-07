@@ -13,6 +13,44 @@ def cargar_imagen(ruta):
     return imagen
 
 
+def preprocesar_imagen(original):
+    """Generar las versiones preprocesadas de una imagen BGR."""
+
+    gris = cv2.cvtColor(original, cv2.COLOR_BGR2GRAY)
+
+    clahe = cv2.createCLAHE(
+        clipLimit=2.0,
+        tileGridSize=(8, 8),
+    )
+    contraste = clahe.apply(gris)
+
+    suavizada = cv2.GaussianBlur(contraste, (3, 3), 0)
+
+    binaria = cv2.adaptiveThreshold(
+        suavizada,
+        255,
+        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+        cv2.THRESH_BINARY,
+        31,
+        10,
+    )
+
+    _, binaria_otsu = cv2.threshold(
+        suavizada,
+        0,
+        255,
+        cv2.THRESH_BINARY + cv2.THRESH_OTSU,
+    )
+
+    return {
+        "Original": original,
+        "Escala de grises": gris,
+        "Contraste": contraste,
+        "Imagen binaria": binaria,
+        "Binaria Otsu": binaria_otsu,
+    }
+
+
 if __name__ == "__main__":
     ruta = (
     Path(__file__).resolve().parents[1]
@@ -26,50 +64,16 @@ if __name__ == "__main__":
     # )
 
     original = cargar_imagen(ruta)
+    preprocesadas = preprocesar_imagen(original)
 
-    # Convertir a escala de grises.
-    gris = cv2.cvtColor(original, cv2.COLOR_BGR2GRAY)
+    # Mostrar los resultados con el mismo tamaño.
+    alto, ancho = original.shape[:2]
+    escala = min(1.0, 700 / max(alto, ancho))
+    tamano = (round(ancho * escala), round(alto * escala))
 
-    # Mejorar el contraste local.
-    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
-    contraste = clahe.apply(gris)
+    for nombre, imagen in preprocesadas.items():
+        vista = cv2.resize(imagen, tamano)
+        cv2.imshow(nombre, vista)
 
-    # Reducir pequeñas variaciones antes de binarizar.
-    suavizada = cv2.GaussianBlur(contraste, (3, 3), 0)
-
-    # Separar trazos oscuros y fondo claro.
-    binaria = cv2.adaptiveThreshold(
-        suavizada,
-        255,
-        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-        cv2.THRESH_BINARY,
-        31,
-        10,
-    )
-
-_,  binaria_otsu = cv2.threshold(
-    suavizada,
-    0,
-    255,
-    cv2.THRESH_BINARY + cv2.THRESH_OTSU
-    )
-
-# Mostrar los resultados con el mismo tamaño.
-alto, ancho = original.shape[:2]
-escala = min(1.0, 700 / max(alto, ancho))
-tamano = (round(ancho * escala), round(alto * escala))
-
-imagenes = {
-    "Original": original,
-    "Escala de grises": gris,
-    "Contraste": contraste,
-    "Imagen binaria": binaria,
-    "Binaria Otsu": binaria_otsu,
-}
-
-for nombre, imagen in imagenes.items():
-    vista = cv2.resize(imagen, tamano)
-    cv2.imshow(nombre, vista)
-
-cv2.waitKey(0)
-cv2.destroyAllWindows()
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
