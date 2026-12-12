@@ -5,7 +5,7 @@ import numpy as np
 
 ROOT   = Path(__file__).resolve().parents[2]
 DATA   = ROOT / "data"
-RESULT = ROOT / "result"
+RESULT = ROOT / "results"
 SRC    = ROOT / "src"
 TEST   = ROOT / "test"
 
