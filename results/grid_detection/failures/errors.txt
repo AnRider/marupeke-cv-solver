@@ -1,0 +1,1 @@
+maru5x5_04_derecha.jpg: LineDetectionError: No evenly spaced lines with at least 50% ink in columns
