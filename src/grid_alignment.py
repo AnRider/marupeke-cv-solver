@@ -41,7 +41,7 @@ def grid_border(binary, min_area=0.05, margin=5, min_holes=4):
         if area < min_area * image_area:
             continue
 
-        # the cells of the grid are holes; the paper edge has only one. holes smaller than area / 2500 are noise
+        # the cells of the grid areholes; the paper edge has only one. holes smaller than area / 2500 are noise
         holes = 0
         for j in np.where(parents == i)[0]:
             if cv2.contourArea(contours[j]) > area / 2500:
@@ -54,7 +54,7 @@ def grid_border(binary, min_area=0.05, margin=5, min_holes=4):
         approx = cv2.approxPolyDP(hull, 0.02 * perimeter, True)
 
         if len(approx) == 4 and cv2.isContourConvex(approx):
-            candidates.append(approx)
+            candidates.append((hull, approx))
 
     if len(candidates) == 0:
         raise GridNotFoundError(
@@ -62,19 +62,26 @@ def grid_border(binary, min_area=0.05, margin=5, min_holes=4):
             f"covering at least {min_area:.0%} of the image"
         )
 
-    chosen = max(candidates, key=cv2.contourArea)
+    hull, approx = max(candidates, key=lambda candidate: cv2.contourArea(candidate[0]))
+    points = hull.reshape(-1, 2).astype(np.float32)
 
-    # Sort corners: top-left has the smallest x + y, bottom-right the biggest
-    points = chosen.reshape(4, 2).astype(np.float32)
-    total = points[:, 0] + points[:, 1]
-    difference = points[:, 1] - points[:, 0]
+    # approx can cut a corner. Move each corner to the hull point furthest
+    # from the line between its two neighbours (on its own side)
+    corners = approx.reshape(4, 2).astype(np.float32)
+    for _ in range(2):
+        for i in range(4):
+            before, after = corners[i - 1], corners[(i + 1) % 4]
+            dx, dy = after - before
+            distances = dx * (points[:, 1] - before[1]) - dy * (points[:, 0] - before[0])
+            side = dx * (corners[i][1] - before[1]) - dy * (corners[i][0] - before[0])
+            corners[i] = points[np.argmax(distances * np.sign(side))]
 
-    top_left = points[np.argmin(total)]
-    bottom_right = points[np.argmax(total)]
-    top_right = points[np.argmin(difference)]
-    bottom_left = points[np.argmax(difference)]
+    center = corners.mean(axis=0)
 
-    corners = np.array([top_left, top_right, bottom_right, bottom_left], dtype=np.float32)
+    # Order clockwise, starting with the corner closest to the top-left
+    angles = np.arctan2(corners[:, 1] - center[1], corners[:, 0] - center[0])
+    corners = corners[np.argsort(angles)]
+    corners = np.roll(corners, -np.argmin(corners.sum(axis=1)), axis=0)
 
     for x, y in corners:
         if x < margin or y < margin or x > width - margin or y > height - margin:
@@ -102,9 +109,20 @@ def correct_perspective(original, corners, side=900, min_side=50):
     straight = preprocesar_imagen(straight_original)
     straight_binary = cv2.bitwise_and(straight["Imagen binaria"], straight["Binaria Otsu"])
 
+    straight_binary = remove_specks(straight_binary)
+
     return straight_binary, matrix
 
+def remove_specks(binary, min_size=80):
+    """Remove dots smaller than min_size pixels (noise)."""
 
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(~binary, connectivity=8)
+    small = np.where(stats[:, cv2.CC_STAT_AREA] < min_size)[0]
+    small = small[small != 0]  # label 0 is the background, not a blob
+
+    clean = binary.copy()
+    clean[np.isin(labels, small)] = 255
+    return clean
 
 def grid_lines(straight_binary, min_ink=0.5):
     """Return the positions of the horizontal and vertical grid lines."""
@@ -194,7 +212,9 @@ def align_grid(original):
     corners = grid_border(preprocessed["Imagen binaria"])
     straight_binary, matrix = correct_perspective(original, corners)
     row_lines, column_lines = grid_lines(straight_binary)
-    check_grid_size(row_lines, column_lines)
-    cells = build_cells(row_lines, column_lines)
+    if check_grid_size(row_lines, column_lines):
+        cells = build_cells(row_lines, column_lines)
+    else:
+        raise GridSizeError("Inconsistent grid size")
 
     return straight_binary, cells, matrix
