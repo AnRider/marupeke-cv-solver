@@ -4,7 +4,7 @@ import numpy as np
 from time import perf_counter_ns
 
 # internal
-from captura import cargar_imagen
+from img_preprocessing import cargar_imagen
 from aux_tools.file_utils import DATA, save_result_image
 
 SIZE = 256   # lado del cuadrado rectificado (y de la imagen solución)

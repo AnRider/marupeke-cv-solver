@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
 
-from src.captura import preprocesar_imagen
+from src.img_preprocessing import preprocesar_imagen
 
 
 class GridAlignmentError(Exception):
