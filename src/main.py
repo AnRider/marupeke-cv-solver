@@ -1,8 +1,10 @@
-from solution_visualization import overlay_solution
-from vision_solver import solve_visual_marupeke
-from obtencion_matriz import obtener_matriz_puzzle
-from grid_alignment import align_grid
-from marupeke_solver import solve
+from src.solution_visualization import overlay_solution
+from src.vision_solver import solve_visual_marupeke
+from src.obtencion_matriz import obtener_matriz_puzzle
+from src.grid_alignment import align_grid
+from src.marupeke_solver import solve
+from src.img_preprocessing import preprocesar_imagen
+import cv2
 
 # Video setup - capture and display
 
@@ -11,11 +13,14 @@ from marupeke_solver import solve
 or_img = 0 # video_capture() # TODO
 
 # binary es la captura de la imagen del marupeke !!!!
+preprocessed = preprocesar_imagen(or_img, ["Imagen binaria", "Binaria Otsu"])
+
+binary = cv2.bitwise_and(preprocessed["Imagen binaria"], preprocessed["Binaria Otsu"])
 
 
-# straight_binary --> es la imagen binarizada y con perspectiva buena
-# cells --> es la matriz cells[i][j] = (x, y, width, height)
-# matrix --> es lo de la perspectiva par angela
+''' straight_binary --> es la imagen binarizada y con perspectiva buena
+    cells --> es la matriz cells[i][j] = (x, y, width, height)
+    matrix --> es lo de la perspectiva par angela '''
 straight_binary, cells, matrix = align_grid(binary)
 
 # Detect puzzle
