@@ -12,9 +12,10 @@ or_img = 0 # video_capture() # TODO
 
 # binary es la captura de la imagen del marupeke !!!!
 
-# straight_binary es la imagen binarizada y con perspectiva buena
-# cells es la matriz cells[i][j] = (x, y, width, height)
-# matrix es lo de la perspectiva par angela
+
+# straight_binary --> es la imagen binarizada y con perspectiva buena
+# cells --> es la matriz cells[i][j] = (x, y, width, height)
+# matrix --> es lo de la perspectiva par angela
 straight_binary, cells, matrix = align_grid(binary)
 
 # Detect puzzle
