@@ -9,3 +9,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ipynb_checkpoints/
+
+# Code settings
+.vscode/
