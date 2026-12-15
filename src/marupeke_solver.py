@@ -126,6 +126,7 @@ def solve(puzzle):
 
     print("\nSolución:")
     imprimir_matriz(solucion)
+    return solucion
 
     if solucion is not None:
         print("\n¿Solución válida?", es_solucion_valida(solucion))
