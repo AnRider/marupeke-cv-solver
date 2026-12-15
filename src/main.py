@@ -1,6 +1,7 @@
 from solution_visualization import overlay_solution
 from vision_solver import solve_visual_marupeke
 from obtencion_matriz import obtener_matriz_puzzle
+from grid_alignment import align_grid
 
 # Video setup - capture and display
 
@@ -8,12 +9,15 @@ from obtencion_matriz import obtener_matriz_puzzle
 # Capture one image
 or_img = 0 # video_capture() # TODO
 
-# img_binaria viene del código de estel
+# original es la captura de la imagen del marupeke
 
-# celdas viene del código de estel
+# straight_binary es la imagen binarizada y con perspectiva buena
+# cells es la matriz cells[i][j] = (x, y, width, height)
+# matrix es lo de la perspectiva par angela
+(straight_binary, cells, matrix) = align_grid(original)
 
 # Detect and solve puzzle
-sol_matrix = obtener_matriz_puzzle(img_binaria, celdas)
+sol_matrix = obtener_matriz_puzzle(straight_binary, cells)
 
 print("Detected matrix:")
 for fila in sol_matrix:
