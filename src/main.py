@@ -31,7 +31,7 @@ for fila in sol_matrix:
     print(" ".join(fila))
     
 # Solve puzzle
-solve = (sol_matrix)
+solution = solve (sol_matrix)
     
 # Try until find puzzle
 sol_img = solve_visual_marupeke(or_img)

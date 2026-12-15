@@ -11,10 +11,10 @@ from src.grid_alignment import build_cells
 
 X = "X"
 O = "0"
-EMPTY = "."
+EMPTY = "?"
 BLOCKED = "#"
 
-SIZE = 256   # lado del cuadrado rectificado (y de la imagen solución)
+SIZE = 900   # lado del cuadrado rectificado (y de la imagen solución)
 MARGIN = 2
 
 def create_fixed_grid(n: int, side : int = SIZE , margin:int = MARGIN):
@@ -53,12 +53,13 @@ def draw_symbols(img, solution, cells, color=(0, 0, 0), thickness=2, draw_black 
     solucion: solution matrix with str symbols
     draw_black: flag for fill black cells in output image
     """
-    n = solution.shape[0]
+    n = len(solution) 
+
     empty = []
 
     for i in range(n):
         for j in range(n):
-            value = solution[i, j]
+            value = solution[i][j]
 
             if value == EMPTY:              # If any empty cell there's a warning
                 empty.append((i, j))
@@ -92,7 +93,7 @@ def render_solucion(solution, size=SIZE, margin=MARGIN, grid_detected=None):
     grid_detected: (row_lines, column_lines, cells) from the detected grid,
                    or None to generate a regular grid.
     """
-    n = solution.shape[0]
+    n = len(solution) 
     l = size - 2 * margin
     img = create_empty_img(size)
 
@@ -106,7 +107,7 @@ def render_solucion(solution, size=SIZE, margin=MARGIN, grid_detected=None):
     print("cell 0,0:", cells[0][0])
 
     draw_grid(img, row_lines, column_lines, thickness=3)
-    draw_symbols(img, solution, cells, draw_black = False)
+    draw_symbols(img, solution, cells, draw_black = True)
 
     return img
 
