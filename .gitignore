@@ -12,3 +12,5 @@ __pycache__/
 
 # Code settings
 .vscode/
+
+results/solve_static
