@@ -112,9 +112,20 @@ def es_solucion_valida(matriz):
     sin_vacias = all(EMPTY not in fila for fila in matriz)
     return sin_vacias and tablero_inicial_valido(matriz)
 
+def solucion_solo_rellenadas(puzzle, solucion):
+    if solucion is None:
+        return None
+
+    original = validar_entrada(puzzle)
+
+    return [
+        ["." if original[r][c] in (X, O) else solucion[r][c]
+        for c in range(len(solucion[0]))]
+        for r in range(len(solucion))
+    ]
 
 def solve(puzzle):
-    
+
     print("Input:")
     imprimir_matriz(puzzle)
 
@@ -122,15 +133,21 @@ def solve(puzzle):
         solucion = MarupekeSolver(puzzle)
     except ValueError as e:
         print(f"\nError capturado correctamente: {e}\n")
-        return
+        return False, None          # entrada inválida -> no hay solución
 
     print("\nSolución:")
-    imprimir_matriz(solucion)
-    return solucion
+    imprimir_matriz(solucion)       # imprime "Sin solución" si es None
 
-    if solucion is not None:
-        print("\n¿Solución válida?", es_solucion_valida(solucion))
+    if solucion is None:
+        print()
+        return False, None          # puzle válido pero sin solución
+
+    print("\n¿Solución válida?", es_solucion_valida(solucion))
+    solucion_sin_iniciales = solucion_solo_rellenadas(puzzle, solucion)
+    print("\nSolución (solo casillas rellenadas por el solver):")
+    imprimir_matriz(solucion_sin_iniciales)
     print()
+    return True, solucion_sin_iniciales
 
 
 def main():

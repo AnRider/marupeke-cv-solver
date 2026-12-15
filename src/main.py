@@ -26,8 +26,17 @@ for fila in sol_matrix:
     print(" ".join(fila))
     
 # Solve puzzle
-solution = solve (sol_matrix)
-    
+tiene_solucion, solution = solve(sol_matrix)
+
+if tiene_solucion:
+    # Try until find puzzle
+    sol_img = solve_visual_marupeke(or_img)
+
+    # When found solution, display overlaying with original image
+    overlay_solution(or_img, sol_img)
+else:
+    print("El puzle detectado no tiene solución")
+        
 # Try until find puzzle
 sol_img = solve_visual_marupeke(or_img)
 
