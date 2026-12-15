@@ -5,7 +5,7 @@ from typing import List, Optional, Sequence
 
 X = "X"
 O = "0"
-EMPTY = "."
+EMPTY = "?"
 BLOCKED = "#"
 
 # Valores internos: 0 = vacía, 1 = X, 2 = 0. Las bloqueadas no entran en el solver.
@@ -21,14 +21,14 @@ def normalizar_celda(cell) -> str:
     if s == "O":
         s = O
     if s not in (X, O, EMPTY, BLOCKED):
-        raise ValueError(f"Símbolo no válido en la matriz: {cell!r} (usa 'X', '0', '.' o '#')")
+        raise ValueError(f"Símbolo no válido en la matriz: {cell!r} (usa 'X', '0', '?' o '#')")
     return s
 
 def validar_entrada(matrix):
     if matrix is None or len(matrix) == 0:
         raise ValueError("La matriz está vacía")
 
-    # Normaliza cada celda con tu función; esto crea listas nuevas
+    # Normaliza cada celda
     filas = [[normalizar_celda(c) for c in fila] for fila in matrix]
 
     ancho = len(filas[0])
@@ -78,7 +78,6 @@ def resolver(m, vacias, i):
             if resolver(m, vacias, i + 1):
                 return True
             m[r][c] = EMPTY
-
     return False
 
 
@@ -86,6 +85,7 @@ def MarupekeSolver(matrix):
     m = validar_entrada(matrix)
 
     if not tablero_inicial_valido(m):
+        raise ValueError ("Hay 3 símbolos iguales seguidos en la matriz original");
         return None
 
     vacias = [
@@ -113,12 +113,9 @@ def es_solucion_valida(matriz):
     return sin_vacias and tablero_inicial_valido(matriz)
 
 
-def probar_caso(titulo, puzzle):
-    print("=" * 40)
-    print(titulo)
-    print("-" * 40)
-
-    print("Entrada:")
+def solve(puzzle):
+    
+    print("Input:")
     imprimir_matriz(puzzle)
 
     try:
@@ -136,27 +133,40 @@ def probar_caso(titulo, puzzle):
 
 
 def main():
-    puzzle_4x4 = [
+    puzzle_con_errores = [
         ["#", "o", ".", "."],
         ["x", ".", ".", "o"],
         [".", "x", ".", "o"],
-        [".", "#", ".", "o"],
+        [".", "#", "x", "o"],
+        ]
+    
+    puzzle_3x3 = [
+        ["o", ".", "."],
+        [".", ".", "x"],
+        ["#", "x", "o"],
+    ]
+    
+    puzzle_4x4 = [
+        ["?", "?", "?", "o"],
+        ["?", "?", "#", "o"],
+        ["?", "x", "?", "#"],
+        ["?", "o", "?", "o"],
     ]
 
     puzzle_5x5 = [
-        [".", "#", "o", ".", "."],
-        [".", "#", "o", ".", "."],
-        [".", "#", "o", ".", "."],
-        [".", "#", "o", ".", "."],
-        [".", "#", "o", ".", "."],
+        ["x", ".", ".", ".", "x"],
+        [".", ".", ".", ".", "x"],
+        [".", ".", "x", ".", "#"],
+        ["0", ".", "#", ".", "#"],
+        [".", "0", "#", "o", "."],
         ]
     puzzle_6x6 = [
-        ["x", ".", "#", "0", ".", "#"],
-        [".", ".", ".", ".", ".", "."],
-        ["#", ".", ".", "#", "x", "x"],
-        ["x", "x", ".", "x", ".", "#"],
-        [".", "x", ".", ".", "#", "o"],
-        ["#", ".", "#", ".", "o", "."],
+        ["x", ".", ".", "0", ".", "."],
+        [".", "o", "#", ".", "x", "."],
+        [".", ".", "x", ".", ".", "o"],
+        ["o", ".", ".", "#", ".", "x"],
+        [".", "x", ".", ".", "o", "."],
+        [".", ".", "o", ".", ".", "x"],
         ]
     puzzle_7x7 = [
         [".", "#", "o", ".", "x", "#", "x"],
@@ -201,7 +211,9 @@ def main():
         [".", "#", "o", ".", "x", "#", "x", "x", "#", "x"],
         ]
 
-    probar_caso("Prueba", puzzle_6x6)
+#    probar_caso("Prueba", puzzle_con_errores)
+    solve(puzzle_4x4)
+
 
 
 if __name__ == "__main__":

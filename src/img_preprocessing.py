@@ -1,8 +1,7 @@
 # IMPORTANTE: Antes de volver a ejecutar el script, pulsa Esc en
 # cualquiera de las ventanas de vista previa para cerrarlas todas.
 
-# Cambia el path de la imagen de prueba en línea 108 según la
-# imagen que quieras usar.
+# Para la prueba manual, ajusta la ruta y las salidas en el bloque principal.
 
 from pathlib import Path
 
@@ -19,69 +18,65 @@ def cargar_imagen(ruta):
     return imagen
 
 
-def preprocesar_imagen(original):
-    """Generar las versiones preprocesadas de una imagen BGR."""
+def preprocesar_imagen(original, *salidas):
+    """Devolver un diccionario con las salidas solicitadas, sin guardar archivos.
+
+    Si no se indican salidas, devolver solo la binarización adaptativa.
+    """
+    salidas = salidas or ("Imagen binaria",)
+    disponibles = {
+        "Original", "Escala de grises", "Contraste", "Imagen binaria",
+        "Binaria Otsu", "Regiones oscuras", "Candidatas a casillas negras",
+    }
+    for nombre in salidas:
+        if nombre not in disponibles:
+            raise ValueError(f"Salida de preprocesado desconocida: {nombre}")
+
+    resultados = {"Original": original}
+    if set(salidas) == {"Original"}:
+        return resultados
 
     gris = cv2.cvtColor(original, cv2.COLOR_BGR2GRAY)
+    resultados["Escala de grises"] = gris
 
-    clahe = cv2.createCLAHE(
-        clipLimit=2.0,
-        tileGridSize=(8, 8),
-    )
-    contraste = clahe.apply(gris)
+    if any(nombre in salidas for nombre in ("Contraste", "Imagen binaria", "Binaria Otsu")):
+        clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+        contraste = clahe.apply(gris)
+        resultados["Contraste"] = contraste
 
-    suavizada = cv2.GaussianBlur(contraste, (3, 3), 0)
+        if "Imagen binaria" in salidas or "Binaria Otsu" in salidas:
+            suavizada = cv2.GaussianBlur(contraste, (3, 3), 0)
 
-    # Conservar líneas y símbolos con iluminación no uniforme.
-    binaria = cv2.adaptiveThreshold(
-        suavizada,
-        255,
-        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-        cv2.THRESH_BINARY,
-        31,
-        10,
-    )
+            if "Imagen binaria" in salidas:
+                resultados["Imagen binaria"] = cv2.adaptiveThreshold(
+                    suavizada, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+                    cv2.THRESH_BINARY, 31, 10,
+                )
 
-    # Mantener Otsu como comparación.
-    _, binaria_otsu = cv2.threshold(
-        suavizada,
-        0,
-        255,
-        cv2.THRESH_BINARY + cv2.THRESH_OTSU,
-    )
+            if "Binaria Otsu" in salidas:
+                _, resultados["Binaria Otsu"] = cv2.threshold(
+                    suavizada, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU,
+                )
 
-    # Detectar regiones oscuras usando la imagen en escala de grises.
-    gris_suavizada = cv2.GaussianBlur(gris, (5, 5), 0)
+    if "Regiones oscuras" in salidas or "Candidatas a casillas negras" in salidas:
+        gris_suavizada = cv2.GaussianBlur(gris, (5, 5), 0)
+        _, mascara_oscuros = cv2.threshold(
+            gris_suavizada, 0, 255,
+            cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU,
+        )
+        resultados["Regiones oscuras"] = mascara_oscuros
 
-    _, mascara_oscuros = cv2.threshold(
-        gris_suavizada,
-        0,
-        255,
-        cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU,
-    )
+        if "Candidatas a casillas negras" in salidas:
+            lado_kernel = max(3, round(min(gris.shape) / 60))
+            kernel = cv2.getStructuringElement(
+                cv2.MORPH_RECT, (lado_kernel, lado_kernel),
+            )
+            resultados["Candidatas a casillas negras"] = cv2.morphologyEx(
+                mascara_oscuros, cv2.MORPH_OPEN, kernel,
+            )
 
-    # Eliminar estructuras finas y conservar regiones oscuras grandes.
-    lado_kernel = max(3, round(min(gris.shape) / 60))
-    kernel = cv2.getStructuringElement(
-        cv2.MORPH_RECT,
-        (lado_kernel, lado_kernel),
-    )
+    return {nombre: resultados[nombre] for nombre in salidas}
 
-    mascara_negras = cv2.morphologyEx(
-        mascara_oscuros,
-        cv2.MORPH_OPEN,
-        kernel,
-    )
-
-    return {
-        "Original": original,
-        "Escala de grises": gris,
-        "Contraste": contraste,
-        "Imagen binaria": binaria,
-        "Binaria Otsu": binaria_otsu,
-        "Regiones oscuras": mascara_oscuros,
-        "Candidatas a casillas negras": mascara_negras,
-    }
 
 def guardar_preprocesadas(ruta, preprocesadas):
     """Guardar las versiones PNG en una carpeta junto a la captura."""
@@ -116,10 +111,12 @@ if __name__ == "__main__":
 )
 
     original = cargar_imagen(ruta)
-    preprocesadas = preprocesar_imagen(original)
+    preprocesadas = preprocesar_imagen(original, "Imagen binaria")
 
-    carpeta = guardar_preprocesadas(ruta, preprocesadas)
-    print(f"Imágenes guardadas en: {carpeta}")
+    guardar_resultados = False
+    if guardar_resultados:
+        carpeta = guardar_preprocesadas(ruta, preprocesadas)
+        print(f"Imágenes guardadas en: {carpeta}")
 
     mostrar_vista_previa = True
 
