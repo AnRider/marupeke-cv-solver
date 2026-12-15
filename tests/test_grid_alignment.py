@@ -8,7 +8,7 @@ from src.captura import cargar_imagen, preprocesar_imagen
 from src.grid_alignment import align_grid, grid_border, GridCutOffError
 
 
-IMAGES = Path(__file__).parents[2] / "data" / "imagenes"
+IMAGES = Path(__file__).parents[1] / "data" / "imagenes"
 
 # Camera photos: maru{N}x{N}_{number}_{angle}.jpg
 PHOTOS = sorted(
