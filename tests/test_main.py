@@ -12,7 +12,7 @@ def main():
     window_name = "Marupeke AR Solver (Pulsa Q o ESC para salir)"
     cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
 
-    # Caché para no recalcular el solver si el tablero no ha cambiado
+    # para no recalcular el solver si el tablero no ha cambiado
     last_board = None
     last_overlay_img = None
 
