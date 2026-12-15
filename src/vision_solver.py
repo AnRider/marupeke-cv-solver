@@ -11,15 +11,8 @@ def solve_visual_marupeke(img_or):
     """ Main vision block. From the original picture returns normalize solution image.
         Combines all functions. """
     
-    
-    # Preprocessing
-    
-    pre_img = preprocesar_imagen(img_or, "Imagen binaria", "Binaria Otsu")
-    umbral_img = cv2.bitwise_and(pre_img["Imagen binaria"], pre_img["Binaria Otsu"])
-
-
     # Grid detection
-    straight_umbral_img, cells, T = align_grid(umbral_img)
+    straight_umbral_img, cells, T = align_grid(img_or)
 
     # Cell classification
     M_prob = obtener_matriz_puzzle(straight_umbral_img, cells)
@@ -28,10 +21,15 @@ def solve_visual_marupeke(img_or):
     status, M_sol, M_sol_no_init = solve(M_prob)
 
     # Create solution image to return
-    img_sol = render_solucion(M_sol)
+    if status:      # Solo si hay solucion
+        #img_sol = render_solucion(M_sol)
+        img_overlay = render_solucion(M_sol_no_init)
 
-    # overlay
-    img_final = overlay_solution(img_sol, img_or, T)
+        # overlay
+        img_final = overlay_solution(img_overlay, img_or, T)
+    else:
+        #img_sol = None
+        img_final = None
 
     return img_final
 
