@@ -12,16 +12,11 @@ import cv2
 # Capture one image
 or_img = 0 # video_capture() # TODO
 
-# binary es la captura de la imagen del marupeke !!!!
-preprocessed = preprocesar_imagen(or_img, ["Imagen binaria", "Binaria Otsu"])
-
-binary = cv2.bitwise_and(preprocessed["Imagen binaria"], preprocessed["Binaria Otsu"])
-
 
 ''' straight_binary --> es la imagen binarizada y con perspectiva buena
     cells --> es la matriz cells[i][j] = (x, y, width, height)
     matrix --> es lo de la perspectiva par angela '''
-straight_binary, cells, matrix = align_grid(binary)
+straight_binary, cells, matrix = align_grid(or_img)
 
 # Detect puzzle
 sol_matrix = obtener_matriz_puzzle(straight_binary, cells)

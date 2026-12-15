@@ -1,11 +1,9 @@
-# 1. Picks a random photo of each size, runs align_grid and saves:
-#      {size}_straight.png  -> the straightened binary image passed to cell_classification
-#      {size}_result.txt    -> the perspective matrix and the cells
-# 2. Runs every photo and, for the ones that fail, saves in failures/
-#    what each step found before the error, plus errors.txt
-# Run it from the project root: python tests\results_images.py
+# Runs align_grid on the photos in PHOTOS and saves in results/grid_detection:
+#   {photo}_straight.png -> the straightened binary image passed to cell_classification
+#   {photo}_result.txt   -> the perspective matrix and the cells
+# If a photo fails, saves what each step found before the error in failures/
+# Run it from the project root: python tests\results_grid_alignment.py
 
-import random
 import re
 import sys
 from pathlib import Path
@@ -27,15 +25,16 @@ OUTPUT = ROOT / "results" / "grid_detection"
 FAILURES = OUTPUT / "failures"
 RED = (0, 0, 255)
 
+PHOTOS = [
+    "maru10x10_02_abajo.jpg",
+    "maru10x10_02_derecha.jpg",
+    "maru10x10_05_derecha.jpg",
+    "maru9x9_01_abajo.jpg",
+    "maru9x9_03_derecha.jpg",
+]
 
-def camera_photos(folder):
-    return [
-        path for path in folder.rglob("*.jpg")
-        if re.search(r"_(frontal|arriba|abajo|izquierda|derecha)\.jpg$", path.name)
-    ]
 
-
-def save_result(path, size, cells, matrix):
+def save_result(path, cells, matrix):
     lines = [
         f"Photo: {path.name}",
         f"Size: {len(cells)}x{len(cells[0])}",
@@ -48,7 +47,7 @@ def save_result(path, size, cells, matrix):
     for i, row in enumerate(cells):
         lines.append(f"row {i}: " + "  ".join(str(cell) for cell in row))
 
-    (OUTPUT / f"{size}_result.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (OUTPUT / f"{path.stem}_result.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def shrink(image):
@@ -102,41 +101,19 @@ def save_failure(path, error):
     cv2.imwrite(str(FAILURES / f"{name}_straight.png"), straight)
 
 
-# One random photo of each size
+FAILURES.mkdir(parents=True, exist_ok=True)
 
-folders = [f for f in IMAGES.iterdir() if re.fullmatch(r"\d+x\d+", f.name)]
-for folder in sorted(folders, key=lambda f: int(f.name.split("x")[0])):
-    photos = camera_photos(folder)
-    if not photos:
-        continue
-
-    path = random.choice(photos)
+for name in PHOTOS:
+    path = next(IMAGES.rglob(name))
     photo = cargar_imagen(path)
 
     try:
         straight_binary, cells, matrix = align_grid(photo)
     except GridAlignmentError as error:
-        print(f"{folder.name}: {path.name} -> {type(error).__name__}: {error}")
+        print(f"{name} -> {type(error).__name__}: {error}")
+        save_failure(path, error)
         continue
 
-    cv2.imwrite(str(OUTPUT / f"{folder.name}_straight.png"), straight_binary)
-    save_result(path, folder.name, cells, matrix)
-    print(f"{folder.name}: {path.name} -> {len(cells)}x{len(cells[0])}")
-
-
-# Every photo, saving the ones that fail
-
-FAILURES.mkdir(parents=True, exist_ok=True)
-errors = []
-
-for path in sorted(camera_photos(IMAGES)):
-    try:
-        align_grid(cargar_imagen(path))
-    except GridAlignmentError as error:
-        line = f"{path.name}: {type(error).__name__}: {error}"
-        print(line)
-        errors.append(line)
-        save_failure(path, error)
-
-(FAILURES / "errors.txt").write_text("\n".join(errors) + "\n", encoding="utf-8")
-print(f"{len(errors)} failures saved in {FAILURES}")
+    cv2.imwrite(str(OUTPUT / f"{path.stem}_straight.png"), straight_binary)
+    save_result(path, cells, matrix)
+    print(f"{name} -> {len(cells)}x{len(cells[0])}") 

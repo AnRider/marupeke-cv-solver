@@ -16,11 +16,6 @@ PHOTOS = sorted(
     if re.search(r"_(frontal|arriba|abajo|izquierda|derecha)\.jpg$", path.name)
 )
 
-# Photos that fail now. If one starts working, pytest shows it as XPASS.
-KNOWN_FAILURES = {
-    "maru5x5_04_derecha.jpg",
-}
-
 FRONTAL = [path for path in PHOTOS if "_frontal" in path.name][:5]
 
 
@@ -30,13 +25,7 @@ def expected_size(path):
 
 
 def photo_params(paths):
-    params = []
-    for path in paths:
-        marks = []
-        if path.name in KNOWN_FAILURES:
-            marks = [pytest.mark.xfail(reason="known failure")]
-        params.append(pytest.param(path, id=path.name, marks=marks))
-    return params
+    return [pytest.param(path, id=path.name) for path in paths]
 
 
 @pytest.mark.parametrize("path", photo_params(PHOTOS))

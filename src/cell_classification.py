@@ -23,8 +23,8 @@ def clasificar_celda(celda):
     h, w = celda.shape
 
     # Quitamos el margen (15% por cada lado) 
-    margen_x = int(w*0.15)
-    margen_Y = int(h*0.15)
+    margen_x = int(w*0.2)
+    margen_Y = int(h*0.2)
     recorte = celda[margen_Y : h - margen_Y, margen_x : w - margen_x]
 
     #Calculamos el porcentaje de píxeles negros
@@ -37,7 +37,7 @@ def clasificar_celda(celda):
         return '#'
 
     # Celda vacia (?)
-    if porcentaje_negros < 0.02:
+    if porcentaje_negros < 0.05:
         return '?'
 
     # Invertimos la imagen para buscar el contorno exterior
@@ -56,7 +56,7 @@ def clasificar_celda(celda):
         if perimetro > 0:
             circularidad = 4 * np.pi * area / (perimetro ** 2)
 
-            if circularidad > 0.6:
+            if circularidad > 0.35:
                 return '0'
 
     return 'X'
