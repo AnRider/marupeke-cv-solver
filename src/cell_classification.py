@@ -22,7 +22,7 @@ import numpy as np
 def clasificar_celda(celda):
     h, w = celda.shape
 
-    # Quitamos el margen (15% por cada lado) 
+    # Quitamos el margen (20% por cada lado) 
     margen_x = int(w*0.2)
     margen_Y = int(h*0.2)
     recorte = celda[margen_Y : h - margen_Y, margen_x : w - margen_x]
