@@ -8,7 +8,7 @@ from obtencion_matriz import obtener_matriz_puzzle
 # Capture one image
 or_img = 0 # video_capture() # TODO
 
-# img_binaria viene del código de jerry
+# img_binaria viene del código de estel
 
 # celdas viene del código de estel
 
