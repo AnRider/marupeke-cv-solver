@@ -16,7 +16,7 @@ import numpy as np
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.captura import cargar_imagen, preprocesar_imagen
+from src.img_preprocessing import cargar_imagen, preprocesar_imagen
 from src.grid_alignment import (
     align_grid, grid_border, correct_perspective, find_lines, GridAlignmentError
 )
@@ -63,11 +63,12 @@ def write_error(image, error):
 def save_failure(path, error):
     """Run the steps one by one and save what each one found before the error."""
     photo = cargar_imagen(path)
+    binary = preprocesar_imagen(photo, "Imagen binaria")["Imagen binaria"]
     name = path.stem
     thickness = max(2, photo.shape[1] // 400)
 
     try:
-        corners = grid_border(preprocesar_imagen(photo)["Imagen binaria"])
+        corners = grid_border(binary)
     except GridAlignmentError:
         drawing = shrink(photo)
         write_error(drawing, error)

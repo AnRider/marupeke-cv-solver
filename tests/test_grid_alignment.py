@@ -4,7 +4,7 @@ from pathlib import Path
 import cv2
 import pytest
 
-from src.captura import cargar_imagen, preprocesar_imagen
+from src.img_preprocessing import cargar_imagen, preprocesar_imagen
 from src.grid_alignment import align_grid, grid_border, GridCutOffError
 
 
@@ -61,7 +61,7 @@ def test_dark_background(path):
 @pytest.mark.parametrize("path", photo_params(FRONTAL))
 def test_cut_off_grid(path):
     photo = cargar_imagen(path)
-    corners = grid_border(preprocesar_imagen(photo)["Imagen binaria"])
+    corners = grid_border(preprocesar_imagen(photo, "Imagen binaria")["Imagen binaria"])
 
     # Keep only the left half of the grid
     middle = int((corners[:, 0].min() + corners[:, 0].max()) / 2)
