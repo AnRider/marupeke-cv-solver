@@ -3,7 +3,7 @@
 #      {size}_result.txt    -> the perspective matrix and the cells
 # 2. Runs every photo and, for the ones that fail, saves in failures/
 #    what each step found before the error, plus errors.txt
-# Run it from the project root: python results/grid_detection/save_grid_results.py
+# Run it from the project root: python tests\results_images.py
 
 import random
 import re
@@ -13,7 +13,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-ROOT = Path(__file__).parents[2]
+ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.captura import cargar_imagen, preprocesar_imagen
@@ -23,7 +23,7 @@ from src.grid_alignment import (
 
 
 IMAGES = ROOT / "data" / "imagenes"
-OUTPUT = Path(__file__).parent
+OUTPUT = ROOT / "results" / "grid_detection"
 FAILURES = OUTPUT / "failures"
 RED = (0, 0, 255)
 
@@ -125,7 +125,7 @@ for folder in sorted(folders, key=lambda f: int(f.name.split("x")[0])):
 
 # Every photo, saving the ones that fail
 
-FAILURES.mkdir(exist_ok=True)
+FAILURES.mkdir(parents=True, exist_ok=True)
 errors = []
 
 for path in sorted(camera_photos(IMAGES)):

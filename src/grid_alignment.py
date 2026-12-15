@@ -93,7 +93,7 @@ def grid_border(binary, min_area=0.05, margin=5, min_holes=4):
 
 
 
-def correct_perspective(original, corners, side=900, min_side=50):
+def correct_perspective(binary, corners, side=900, min_side=50):
     """transform the grid into a side x side image"""
 
     for i in range(4):
@@ -103,11 +103,11 @@ def correct_perspective(original, corners, side=900, min_side=50):
 
     target = np.array([[0, 0], [side, 0], [side, side], [0, side]], dtype=np.float32)
     matrix = cv2.getPerspectiveTransform(corners, target)
-    straight_original = cv2.warpPerspective(original, matrix, (side, side))
+    straight_binary = cv2.warpPerspective(binary, matrix, (side, side))
 
     # Otsu keeps black cells filled, adaptive keeps the grey symbols
-    straight = preprocesar_imagen(straight_original)
-    straight_binary = cv2.bitwise_and(straight["Imagen binaria"], straight["Binaria Otsu"])
+    # straight = preprocesar_imagen(straight_original)
+    # straight_binary = cv2.bitwise_and(straight["Imagen binaria"], straight["Binaria Otsu"])
 
     straight_binary = remove_specks(straight_binary)
 
@@ -205,12 +205,11 @@ def build_cells(row_lines, column_lines):
 
 
 
-def align_grid(original):
+def align_grid(binary):
     """Return the straightened binary grid, its cells and the perspective matrix."""
 
-    preprocessed = preprocesar_imagen(original)
-    corners = grid_border(preprocessed["Imagen binaria"])
-    straight_binary, matrix = correct_perspective(original, corners)
+    corners = grid_border(binary)
+    straight_binary, matrix = correct_perspective(binary, corners)
     row_lines, column_lines = grid_lines(straight_binary)
     if check_grid_size(row_lines, column_lines):
         cells = build_cells(row_lines, column_lines)
