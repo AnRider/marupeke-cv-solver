@@ -13,6 +13,7 @@ X = "X"
 O = "0"
 EMPTY = "?"
 BLOCKED = "#"
+ORIGINAL = "." # celda originalmente ocupada por x o 0
 
 SIZE = 900   # lado del cuadrado rectificado (y de la imagen solución)
 MARGIN = 2
@@ -61,8 +62,9 @@ def draw_symbols(img, solution, cells, color=(0, 0, 0), thickness=2, draw_black 
         for j in range(n):
             value = solution[i][j]
 
-            if value == EMPTY:              # If any empty cell there's a warning
-                empty.append((i, j))
+            if value in (EMPTY, ORIGINAL):     # las celdas originales se saltan
+                if value == EMPTY:             # if any empty cell there is a warning
+                    empty.append((i, j))
                 continue
 
             x, y, w, h = cells[i][j]

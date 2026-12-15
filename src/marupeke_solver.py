@@ -129,11 +129,11 @@ def solve(puzzle):
     print("Input:")
     imprimir_matriz(puzzle)
 
-    #try:
-    solucion = MarupekeSolver(puzzle)
-    #except ValueError as e:
-    #    print(f"\nError capturado correctamente: {e}\n")
-    #    return False, None, None          # entrada inválida -> no hay solución
+    try:
+        solucion = MarupekeSolver(puzzle)
+    except ValueError as e:
+        print(f"\nError capturado correctamente: {e}\n")
+        return False, None, None          # entrada inválida -> no hay solución
 
     print("\nSolución:")
     imprimir_matriz(solucion)       # imprime "Sin solución" si es None
