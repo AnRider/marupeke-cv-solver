@@ -119,7 +119,7 @@ if __name__ == "__main__":
     original = cargar_imagen(ruta)
     preprocesadas = preprocesar_imagen(original, "Imagen binaria")
 
-    guardar_resultados = True   # Quieres guardar las imagenes?
+    guardar_resultados = False   # Quieres guardar las imagenes?
     if guardar_resultados:
         carpeta = guardar_preprocesadas(
             ruta, preprocesadas, parametros_adaptativos=(VENTANA, C)
