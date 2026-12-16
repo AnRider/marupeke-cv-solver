@@ -8,6 +8,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+VENTANA, C = 75, 10  # Parámetros de binarización adaptativa
+# Línea 122: Quieres guardar las imágenes preprocesadas en archivos PNG? True / False
+
 def cargar_imagen(ruta):
     datos = np.frombuffer(Path(ruta).read_bytes(), dtype=np.uint8)
     imagen = cv2.imdecode(datos, cv2.IMREAD_COLOR)
@@ -18,7 +21,7 @@ def cargar_imagen(ruta):
     return imagen
 
 
-def preprocesar_imagen(original, *salidas):
+def preprocesar_imagen(original, *salidas, ventana=VENTANA, c=C):
     """Devolver un diccionario con las salidas solicitadas, sin guardar archivos.
 
     Si no se indican salidas, devolver solo la binarización adaptativa.
@@ -50,7 +53,7 @@ def preprocesar_imagen(original, *salidas):
             if "Imagen binaria" in salidas:
                 resultados["Imagen binaria"] = cv2.adaptiveThreshold(
                     suavizada, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-                    cv2.THRESH_BINARY, 31, 10,
+                    cv2.THRESH_BINARY, ventana, c,
                 )
 
             if "Binaria Otsu" in salidas:
@@ -78,7 +81,7 @@ def preprocesar_imagen(original, *salidas):
     return {nombre: resultados[nombre] for nombre in salidas}
 
 
-def guardar_preprocesadas(ruta, preprocesadas):
+def guardar_preprocesadas(ruta, preprocesadas, *, parametros_adaptativos=None):
     """Guardar las versiones PNG en una carpeta junto a la captura."""
 
     ruta = Path(ruta)
@@ -87,6 +90,9 @@ def guardar_preprocesadas(ruta, preprocesadas):
 
     for nombre, imagen in preprocesadas.items():
         estilo = nombre.lower().replace(" ", "_")
+        if estilo == "imagen_binaria" and parametros_adaptativos is not None:
+            ventana, c = parametros_adaptativos
+            estilo = f"{estilo}_{ventana}x{ventana}_c{c}"
         destino = carpeta / f"{ruta.stem}_{estilo}.png"
 
         correcto, datos = cv2.imencode(".png", imagen)
@@ -102,20 +108,22 @@ if __name__ == "__main__":
     Path(__file__).resolve().parents[1]
     / "data"
 
-    / "capturas"
-    / "captura_20261205_162538_055400.jpg"
+    # / "capturas"
+    # / "captura_20261205_162538_055400.jpg"
 
-    # / "imagenes"
-    # / "10x10"
-    # / "maru10x10_05_derecha.jpg"
+    / "imagenes"
+    / "7x7"
+    / "maru7x7_05_abajo.jpg"
 )
 
     original = cargar_imagen(ruta)
     preprocesadas = preprocesar_imagen(original, "Imagen binaria")
 
-    guardar_resultados = False
+    guardar_resultados = True   # Quieres guardar las imagenes?
     if guardar_resultados:
-        carpeta = guardar_preprocesadas(ruta, preprocesadas)
+        carpeta = guardar_preprocesadas(
+            ruta, preprocesadas, parametros_adaptativos=(VENTANA, C)
+        )
         print(f"Imágenes guardadas en: {carpeta}")
 
     mostrar_vista_previa = True
