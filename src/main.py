@@ -1,47 +1,69 @@
-from src.solution_visualization import overlay_solution
-from src.vision_solver import solve_visual_marupeke
-from src.obtencion_matriz import obtener_matriz_puzzle
-from src.grid_alignment import align_grid
-from src.marupeke_solver import solve
-from src.img_preprocessing import preprocesar_imagen
+# Run it from the project root:
+#   python -m src.main video.mp4     -> uses a video file
+#   python -m src.main               -> uses the camera
+# Press Q or Esc (or close the window) to quit.
+ 
+import sys
+from contextlib import closing
+ 
 import cv2
+ 
+from src.img_adquisition import capturar_fotogramas
+from src.grid_alignment import GridAlignmentError, align_grid
+from src.obtencion_matriz import obtener_matriz_puzzle
+from src.marupeke_solver import solve
+from src.solution_visualization import render_solucion, overlay_solution
+ 
+ 
+WINDOW = "Marupeke solver (Q o ESC para salir)"
 
-# Video setup - capture and display
-
-# Loop for refresh working image
-# Capture one image
-or_img = 0 # video_capture() # TODO
-
-
-''' straight_binary --> es la imagen binarizada y con perspectiva buena
-    cells --> es la matriz cells[i][j] = (x, y, width, height)
-    matrix --> es lo de la perspectiva par angela '''
-straight_binary, cells, matrix = align_grid(or_img)
-
-# Detect puzzle
-sol_matrix = obtener_matriz_puzzle(straight_binary, cells)
-
-print("Detected matrix:")
-for fila in sol_matrix:
-    print(" ".join(fila))
+ 
+def main(source=0):
+    cv2.namedWindow(WINDOW, cv2.WINDOW_NORMAL)
     
-# Solve puzzle
-tiene_solucion, solution = solve(sol_matrix)
+    last_board = None
+    last_overlay_img = None
 
-if tiene_solucion:
-    # Try until find puzzle
-    sol_img = solve_visual_marupeke(or_img)
+    try:
+        with closing(capturar_fotogramas(source)) as frames:
+            for frame in frames:
+                try:
+                    # Grid detection
+                    straight_umbral_img, cells, T = align_grid(frame)
+                
+                    # Cell classification
+                    board = obtener_matriz_puzzle(straight_umbral_img, cells)
 
-    # When found solution, display overlaying with original image
-    overlay_solution(or_img, sol_img)
-else:
-    print("El puzle detectado no tiene solución")
-        
-# Try until find puzzle
-sol_img = solve_visual_marupeke(or_img)
+                    # Solve the puzzle only once per board
+                    if board != last_board:
+                        last_board = board
+                        status, _, M_sol_no_init = solve(board)
+                        last_overlay_img = render_solucion(M_sol_no_init) if status else None
+                    
+                    # Create solution image to return
+                    if last_overlay_img is not None:
+                        solution_frame = overlay_solution(last_overlay_img, frame, T)
+                    else:
+                        solution_frame = None
 
-# When found solution, display overlaying with original image 
-overlay_solution(or_img, sol_img)
-
-# Update display
-# TODO
+                except (GridAlignmentError, ValueError):
+                    solution_frame = None
+ 
+                # Without a solution, show the frame as it is
+                cv2.imshow(WINDOW, frame if solution_frame is None else solution_frame)
+ 
+                key = cv2.waitKey(1) & 0xFF
+                if key in (27, ord("q"), ord("Q")):
+                    break
+                if cv2.getWindowProperty(WINDOW, cv2.WND_PROP_VISIBLE) < 1:
+                    break
+ 
+    except RuntimeError:
+        # capturar_fotogramas raises it when the video ends (or the camera fails)
+        print("Fin del vídeo")
+    finally:
+        cv2.destroyAllWindows()
+ 
+ 
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else 0)
