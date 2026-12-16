@@ -8,7 +8,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-VENTANA, C = 75, 10  # Parámetros de binarización adaptativa
+VENTANA, C = 31, 10  # Parámetros de binarización adaptativa
 # Línea 122: Quieres guardar las imágenes preprocesadas en archivos PNG? True / False
 
 def cargar_imagen(ruta):
