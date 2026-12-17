@@ -9,7 +9,8 @@ import cv2
 import numpy as np
 
 VENTANA, C = 31, 10  # Parámetros de binarización adaptativa
-# Línea 122: Quieres guardar las imágenes preprocesadas en archivos PNG? True / False
+# Línea 123: Quieres guardar las imágenes preprocesadas en archivos PNG? True / False
+# Línea 126: Qué tipos de salida quieres ver? (Línea 32/33)
 
 def cargar_imagen(ruta):
     datos = np.frombuffer(Path(ruta).read_bytes(), dtype=np.uint8)
@@ -117,7 +118,7 @@ if __name__ == "__main__":
 )
 
     original = cargar_imagen(ruta)
-    preprocesadas = preprocesar_imagen(original, "Imagen binaria")
+    preprocesadas = preprocesar_imagen(original, "Imagen binaria")  # Cuál(es) tipos de salida quieres ver? (Línea 32/33)
 
     guardar_resultados = False   # Quieres guardar las imagenes?
     if guardar_resultados:
